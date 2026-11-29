@@ -12,7 +12,7 @@ Plataforma de inglés americano para hispanohablantes. Cada ejercicio une audio,
 
 ## Cloud Run y datos
 
-El `Dockerfile` configura `GOOGLE_CLOUD_PROJECT=ia-sentire-customs-broker`, `FIRESTORE_DATABASE_ID=fonea` y `FONEA_BUCKET=fonea-bucket`. Cambiar las variables para otro proyecto. La primera solicitud siembra `lessons`, `exercises` y `courseMeta/v2` en la base nombrada `fonea` mediante un batch. El endpoint `/api/health` verifica la base y la existencia del bucket. Dar al service account de Cloud Run acceso a Firestore y permiso para consultar el bucket. La voz del navegador no requiere almacenar audios; el bucket está conectado para multimedia posterior.
+El `Dockerfile` configura `GOOGLE_CLOUD_PROJECT=ia-sentire-customs-broker`, `FIRESTORE_DATABASE_ID=fonea` y `FONEA_BUCKET=fonea-bucket`. Cambiar las variables para otro proyecto. La primera solicitud siembra `lessons`, `exercises` y `courseMeta/v3` en la base nombrada `fonea` mediante un batch. El endpoint `/api/health` verifica la base y la existencia del bucket. Dar al service account de Cloud Run acceso a Firestore y permiso para consultar el bucket. La voz del navegador no requiere almacenar audios; el bucket está conectado para multimedia posterior.
 
 `npm ci && npm run check && npm run build`; Cloud Run sirve en puerto 8080. No subir claves JSON ni `OPENAI_API_KEY` al repositorio. En Cloud Run, configurar esa clave como secreto si se desea el tutor.
 

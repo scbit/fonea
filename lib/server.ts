@@ -38,7 +38,7 @@ export async function seedCourse() {
   if (seeding) return seeding;
   seeding = (async () => {
     const database = db();
-    const marker = database.doc('courseMeta/v2');
+    const marker = database.doc('courseMeta/v3');
     if ((await marker.get()).exists) return;
     const batch = database.batch();
     modules.forEach(([id, level, title, subtitle, tier, items], sort) => {
@@ -47,7 +47,9 @@ export async function seedCourse() {
         batch.set(database.doc(`exercises/${id}-${key}`), { id: `${id}-${key}`, lessonId: id, sort: exerciseSort, stage: options.length ? 1 : answer.includes(' ') ? 3 : 2, prompt, english, spanish, ipa, phonetic, answer, hint, options, vocabulary: wordCards(english) });
       });
     });
-    batch.set(marker, { version: 2, seededAt: FieldValue.serverTimestamp() });
+    batch.delete(database.doc('lessons/c2-persuasión'));
+    for (const key of ['compelling', 'ultimately', 'what-it-comes-down-to']) batch.delete(database.doc(`exercises/c2-persuasión-${key}`));
+    batch.set(marker, { version: 3, seededAt: FieldValue.serverTimestamp() });
     await batch.commit();
   })();
   try { await seeding; } catch (e) { seeding = undefined; throw e; }

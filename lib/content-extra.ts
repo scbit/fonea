@@ -107,7 +107,7 @@ export const extraModules: Module[] = [
     ['notwithstanding','Notwithstanding the delay, we can proceed.','A pesar de la demora, podemos avanzar.','/ˌnɑtwɪθˈstændɪŋ ðə dɪˈleɪ, wi kæn prəˈsid/','natuidstánding da diléi, uí kan prasíid','Notwithstanding','Registro formal para a pesar de.',[]],
     ['subject-to-review','This offer is subject to review.','Esta oferta está sujeta a revisión.','/ðɪs ˈɔfər ɪz ˈsʌbdʒɛkt tə rɪˈvju/','dis ófer iz sábyekt ta rivíu','subject to review','Tres palabras para indicar una condición pendiente.',[]],
   ]),
-  make('c2-persuasión','C2','Persuadí con naturalidad','Retórica y conclusiones convincentes','premium',[
+  make('c2-persuasion','C2','Persuadí con naturalidad','Retórica y conclusiones convincentes','premium',[
     ['compelling','She made a compelling case.','Presentó un argumento convincente.','/ʃi meɪd ə kəmˈpɛlɪŋ keɪs/','shi méid a kampéling kéis','compelling','Compelling describe algo muy convincente.',['compelling','confusing','complete']],
     ['ultimately','Ultimately, the decision is yours.','En definitiva, la decisión es tuya.','/ˈʌltəmətli, ðə dɪˈsɪʒən ɪz jʊrz/','áltametli, da disíshon iz iórz','Ultimately','Ultimately ayuda a cerrar un argumento.',[]],
     ['what-it-comes-down-to','What it comes down to is trust.','En el fondo, todo se reduce a la confianza.','/wʌt ɪt kʌmz daʊn tə ɪz trʌst/','uát it kamz dáun ta iz trast','What it comes down to','Cinco palabras para expresar lo esencial.',[]],
