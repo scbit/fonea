@@ -13,7 +13,7 @@ export async function POST(request: Request) {
   if (!snapshot.exists) return NextResponse.json({ error: 'Ejercicio inexistente.' }, { status: 404 });
   const exercise = snapshot.data()!;
   const lesson = (await database.doc(`lessons/${exercise.lessonId}`).get()).data();
-  if (lesson?.tier === 'premium' && !(await isPremium(user.uid))) return NextResponse.json({ error: 'Esta lección requiere Premium.' }, { status: 403 });
+  if (lesson?.tier === 'premium' && !(user.demo ? user.demoPremium : await isPremium(user.uid))) return NextResponse.json({ error: 'Esta lección requiere Premium.' }, { status: 403 });
   const correct = normalize(answer) === normalize(exercise.answer);
   await database.collection('attempts').add({ userId: user.uid, exerciseId: id, submitted: answer, correct, createdAt: Date.now() });
   return NextResponse.json({ correct, answer: exercise.answer, ipa: exercise.ipa, phonetic: exercise.phonetic, hint: exercise.hint });

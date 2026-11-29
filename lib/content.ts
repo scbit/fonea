@@ -1,5 +1,6 @@
-type Item = [string, string, string, string, string, string, string, string, string[]];
-type Module = [string, string, string, string, "free" | "premium", Item[]];
+import { extraModules } from './content-extra';
+export type Item = [string, string, string, string, string, string, string, string, string[]];
+export type Module = [string, string, string, string, "free" | "premium", Item[]];
 // Reviewed course content, served from D1. The lesson text is never generated on each visit.
 export const modules: Module[] = [
   ["a1-hola", "A1", "Empezá a hablar", "Saludos y primeras palabras", "free", [
@@ -42,3 +43,7 @@ export const modules: Module[] = [
 
 
 export function normalize(value: string) { return value.normalize("NFKC").trim().toLowerCase().replace(/[.!?,]/g, "").replace(/\s+/g, " "); }
+
+modules.push(...extraModules);
+const levels = ['Pre-A1', 'A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+modules.sort((a, b) => levels.indexOf(a[1]) - levels.indexOf(b[1]));

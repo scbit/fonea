@@ -1,19 +1,23 @@
 # FONEA
 
-Curso de inglés con audio, IPA y español fonético. La beta contiene ejercicios de escuchar y elegir, escribir una palabra y completar frases. Contenido y progreso se guardan en Firestore; no hay llamadas de IA para las lecciones.
+Plataforma de inglés americano para hispanohablantes. Cada ejercicio une audio, frase en inglés, significado en español, IPA y una aproximación escrita en español fonético. Las aproximaciones son una ayuda para empezar: el audio y el IPA enseñan los sonidos que no existen en español.
 
-## Configuración
+## Curso y experiencia
 
-1. Crear un proyecto Firebase/Google Cloud con Firebase Authentication (Email/Password) y una base Firestore con ID **fonea**. Si el ID real es `(default)`, configurar `FIRESTORE_DATABASE_ID=(default)`.
-2. Configurar las variables de `.env.example` en Cloud Run. Las cuatro `NEXT_PUBLIC_*` son la configuración pública de la Web App Firebase. El servidor usa Application Default Credentials del service account de Cloud Run; no subir claves JSON al repositorio.
-3. Conceder al service account acceso a la base Firestore. Configurar `FONEA_BUCKET=fonea-bucket` para archivos multimedia futuros. La beta usa la voz del navegador y todavía no guarda audios en el bucket.
-4. `npm ci && npm run build && npm start`. En Cloud Run usar el `Dockerfile`; puerto `8080`.
+- 29 módulos y 88 ejercicios originales de Pre-A1, A1, A2, B1, B2, C1 y C2. Cada módulo avanza de opciones a escribir una palabra y después varias. La primera publicación es un recorrido representativo por todos los niveles; para un curso comercial completo aún hay que ampliar y revisar editorialmente cada tramo.
+- Frases y tarjetas de vocabulario con inglés, español, IPA y español fonético. Voz `en-US` del navegador, con reproducción lenta. El navegador y sistema operativo determinan la voz disponible.
+- Sesión de prueba con cookie segura de 30 días: progreso, errores y objetivo se guardan en Firestore. Botón para alternar Gratis/Premium en la sesión demo sin cobrar. Premium abre los módulos superiores.
+- Perfil con objetivo y confianza; recomendación de repaso basada en errores guardados. Lecciones precargadas en Firestore, sin llamadas a IA para cada ejercicio.
+- Tutor Premium: 30 consultas por mes y por usuario, aplicado con transacción de Firestore. Solo se muestra cuando `OPENAI_API_KEY` está configurada; se usa Responses API y `store: false`. No habilitar una clave pública en el navegador.
 
-La primera solicitud carga 7 módulos y 22 ejercicios de muestra en Firestore mediante un batch atómico. El marcador `courseMeta/v1` evita repetir las escrituras. Los cambios posteriores del curso deben tener un proceso de versionado y revisión editorial; no modificar el batch inicial sobre una instalación ya poblada.
+## Cloud Run y datos
 
-## Producto
+El `Dockerfile` configura `GOOGLE_CLOUD_PROJECT=ia-sentire-customs-broker`, `FIRESTORE_DATABASE_ID=fonea` y `FONEA_BUCKET=fonea-bucket`. Cambiar las variables para otro proyecto. La primera solicitud siembra `lessons`, `exercises` y `courseMeta/v2` en la base nombrada `fonea` mediante un batch. El endpoint `/api/health` verifica la base y la existencia del bucket. Dar al service account de Cloud Run acceso a Firestore y permiso para consultar el bucket. La voz del navegador no requiere almacenar audios; el bucket está conectado para multimedia posterior.
 
-- A1 gratuito: dos módulos. A2, B1, B2, C1 y C2 están estructurados como Premium, con tres ejercicios de ejemplo por módulo.
-- El progreso se guarda por UID de Firebase y las respuestas se comprueban en el servidor.
-- `subscriptions/{uid}` con `status: active` y `periodEnd` (Firestore Timestamp, opcional) permite Premium. Solo un webhook verificado del proveedor de pago debería actualizar esta colección. No hay pagos ni tutor IA habilitados en la beta.
-- Antes de vender suscripciones faltan: pasarela y webhooks, precio/moneda, términos y privacidad, contenido completo por nivel y tutor IA con límite mensual aplicado en servidor.
+`npm ci && npm run check && npm run build`; Cloud Run sirve en puerto 8080. No subir claves JSON ni `OPENAI_API_KEY` al repositorio. En Cloud Run, configurar esa clave como secreto si se desea el tutor.
+
+## Cuentas y cobros
+
+La sesión demo permite probar el curso sin login. Para cuentas sincronizadas entre dispositivos, registrar una Web App en Firebase del mismo proyecto, habilitar Email/Password y proporcionar las cuatro variables `NEXT_PUBLIC_FIREBASE_*` de `.env.example`. El servidor verifica los ID tokens de Firebase Admin.
+
+La colección `subscriptions/{uid}` habilita Premium solo con `status: active` y `periodEnd` opcional (Firestore Timestamp). El botón de prueba modifica exclusivamente la sesión demo y nunca la suscripción. Todavía no hay pasarela, webhook, precio, moneda, condiciones comerciales ni cobros; se deben definir y verificar antes de vender mensualidades. También faltan revisión humana de pronunciaciones, más contenido por nivel, audio editorial y una política de privacidad para el tutor.
