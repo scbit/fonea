@@ -27,6 +27,7 @@ export default function Home() {
   const [index, setIndex] = useState(0);
   const [value, setValue] = useState("");
   const [result, setResult] = useState<Result | null>(null);
+  const [showPronunciation, setShowPronunciation] = useState(false);
   const [sending, setSending] = useState(false);
   const [view, setView] = useState<"learn" | "plan" | "ipa">("learn");
   const [auth, setAuth] = useState<Auth | null>(null);
@@ -60,7 +61,7 @@ export default function Home() {
     try {
       const r = await fetch('/api/demo-plan', { method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ premium: !course.premium }) });
       if (!r.ok) throw new Error('No se pudo cambiar el plan de prueba.');
-      await refreshCourse(); setIndex(0); setResult(null); setValue('');
+      await refreshCourse(); setIndex(0); setResult(null); setShowPronunciation(false); setValue('');
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo cambiar el plan.'); }
     finally { setSwitching(false); }
   }
@@ -103,7 +104,7 @@ export default function Home() {
   const goalLesson = course?.lessons.find(l => l.id === goalLessonId && (course.premium || l.tier === 'free') && course.exercises.some(e => e.lessonId === l.id && !course.completed.includes(e.id)));
   const suggested = reviewLesson || goalLesson || course?.lessons.find(l => (course.premium || l.tier === 'free') && course.exercises.some(e => e.lessonId === l.id && !course.completed.includes(e.id)));
 
-  function selectLesson(lesson: Lesson) { setLessonId(lesson.id); setIndex(0); setValue(""); setResult(null); setView("learn"); }
+  function selectLesson(lesson: Lesson) { setLessonId(lesson.id); setIndex(0); setValue(""); setResult(null); setShowPronunciation(false); setView("learn"); }
   async function submit(answer: string) {
     if (!item || !answer.trim() || sending || result) return;
     setValue(answer); setSending(true);
@@ -112,12 +113,12 @@ export default function Home() {
       const response = await fetch("/api/answer", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify({ id: item.id, answer }) });
       const data = await response.json() as Result & { error?: string };
       if (!response.ok) { setError(data.error ?? "No se pudo comprobar la respuesta."); return; }
-      setResult(data);
+      setResult(data); setShowPronunciation(true);
       if (data.correct) setCourse(c => c && ({ ...c, completed: [...new Set([...c.completed, item.id])] }));
     } catch { setError("No pudimos guardar la respuesta. Intentá de nuevo."); }
     finally { setSending(false); }
   }
-  function next() { setValue(""); setResult(null); if (index + 1 < items.length) setIndex(index + 1); else setView("plan"); }
+  function next() { setValue(""); setResult(null); setShowPronunciation(false); if (index + 1 < items.length) setIndex(index + 1); else setView("plan"); }
   return <div className="shell">
     <aside className="sidebar">
       <div className="brand"><img className="brand-logo" src="/fonea-logo.png" alt="FONEA"/><small>Hablá como lo escuchás</small></div>
@@ -145,7 +146,7 @@ export default function Home() {
           <div className="exercise-card"><div className="exercise-top"><span className="exercise-type"><Headphones size={18}/> ESCUCHÁ Y COMPLETÁ</span><span className="stage">{item.stage === 1 ? "Elegí una opción" : item.stage === 2 ? "Escribí una palabra" : "Completá la frase"}</span></div><div className="audio-block"><button className="audio-button" onClick={() => speak(item.english)} aria-label="Escuchar frase"><Volume2 size={29}/></button><div><strong>Escuchá la frase</strong><span>Podés escucharla las veces que necesites.</span></div><button className="slow-button" onClick={() => speak(item.english, true)}>Más lento <Play size={14}/></button></div><div className="question"><span className="question-label">COMPLETÁ EN INGLÉS</span><h2>{item.masked}</h2><p className="translation">“{item.spanish}”</p></div>
           {item.stage === 1 ? <div className="options">{item.options.map(option => <button className={`option ${result && value === option ? result.correct ? "right" : "wrong" : ""}`} disabled={!!result || sending} key={option} onClick={() => submit(option)}>{option}</button>)}</div> : <form className="answer-form" onSubmit={e => { e.preventDefault(); submit(value); }}><label htmlFor="answer">{item.stage === 2 ? "Escribí la palabra que falta" : "Escribí las palabras que faltan"}</label><div className="answer-line"><input id="answer" value={value} onChange={e => setValue(e.target.value)} disabled={!!result || sending} autoComplete="off" placeholder={item.stage === 2 ? "Tu respuesta…" : "Escribí la frase…"}/><button className="dark-button" type="submit" disabled={!value.trim() || sending || !!result}>Comprobar <ArrowRight size={18}/></button></div></form>}
           {result && <div className={`feedback ${result.correct ? "success" : "retry"}`} role="status"><span className="feedback-symbol">{result.correct ? <Check size={21}/> : <X size={21}/>}</span><div><strong>{result.correct ? "¡Bien hecho!" : `Era: ${result.answer}`}</strong><p>{result.hint}</p></div><button onClick={next}>{index + 1 === items.length ? "Ver mi camino" : "Siguiente"} <ArrowRight size={17}/></button></div>}
-          </div>{result && <div className="phonetic-card"><div className="phonetic-top"><span className="eyebrow">ENTENDÉ CÓMO SUENA</span><button onClick={() => speak(item.english, true)}><Volume2 size={17}/> Escuchar despacio</button></div><div className="phonetic-grid"><div><span>INGLÉS</span><strong>{item.english}</strong></div><div><span>IPA</span><strong className="ipa">{item.ipa}</strong></div><div><span>ESPAÑOL FONÉTICO</span><strong className="phonetic">{item.phonetic}</strong></div></div><p>La escritura fonética te ayuda a empezar; el audio y el IPA te muestran el sonido exacto.</p>{item.vocabulary && item.vocabulary.length > 0 && <div className="word-cards"><h3>Palabra por palabra</h3><div className="word-table"><div className="word-table-head"><span>INGLÉS</span><span>ESPAÑOL</span><span>IPA</span><span>ESPAÑOL FONÉTICO</span></div>{item.vocabulary.map(word => <button key={word.english} className="word-row" onClick={() => speak(word.english)} title="Escuchar palabra"><strong>{word.english}</strong><span>{word.spanish}</span><span>{word.ipa}</span><strong>{word.phonetic} <Volume2 size={14}/></strong></button>)}</div></div>}</div>}
+          </div><button className="pronunciation-reveal" type="button" aria-expanded={showPronunciation} onClick={() => setShowPronunciation(open => !open)}><Volume2 size={20}/><span><strong>{showPronunciation ? "Ocultar pronunciación" : "Ver cómo se pronuncia"}</strong><small>Inglés · Español · IPA · Español fonético</small></span><ArrowRight className={showPronunciation ? "reveal-open" : ""} size={18}/></button>{showPronunciation && <div className="phonetic-card"><div className="phonetic-top"><span className="eyebrow">INGLÉS ESCRITO COMO SUENA EN ESPAÑOL</span><button onClick={() => speak(item.english, true)}><Volume2 size={17}/> Escuchar despacio</button></div><div className="phonetic-grid"><div><span>INGLÉS</span><strong>{item.english}</strong><small>{item.spanish}</small></div><div><span>IPA</span><strong className="ipa">{item.ipa}</strong></div><div><span>ESPAÑOL FONÉTICO</span><strong className="phonetic">{item.phonetic}</strong></div></div><p>La escritura fonética te ayuda a empezar; el audio y el IPA te muestran el sonido exacto.</p>{item.vocabulary && item.vocabulary.length > 0 && <div className="word-cards"><h3>Palabra por palabra</h3><div className="word-table"><div className="word-table-head"><span>INGLÉS</span><span>ESPAÑOL</span><span>IPA</span><span>ESPAÑOL FONÉTICO</span></div>{item.vocabulary.map(word => <button key={word.english} className="word-row" onClick={() => speak(word.english)} title="Escuchar palabra"><strong>{word.english}</strong><span>{word.spanish}</span><span>{word.ipa}</span><strong>{word.phonetic} <Volume2 size={14}/></strong></button>)}</div></div>}</div>}
           <div className="bottom-hint"><Mic2 size={20}/><span>Decilo en voz alta después de escuchar. Hablar también es practicar.</span></div>
         </> : <div className="loading">Cargando ejercicios…</div>}
       </div>}
